@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tatame-connect-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: tatame_connect
+    ports:
+      - "15433:5432"
+    volumes:
+      - tatame-connect-postgres-data:/var/lib/postgresql/data
+      - ./setup/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  tatame-connect-postgres-data:
