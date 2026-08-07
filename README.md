@@ -24,11 +24,11 @@ Keycloak), Spring Data JPA, PostgreSQL (schema `tatame`), springdoc-openapi.
    mvn spring-boot:run
    ```
 
-   A API sobe em `http://localhost:8081`. O Hibernate cria/atualiza as
+   A API sobe em `http://localhost:6890`. O Hibernate cria/atualiza as
    tabelas automaticamente (`ddl-auto: update`) — não há migrations
    nesta primeira versão.
 
-3. Swagger UI: `http://localhost:8081/swagger-ui.html`
+3. Swagger UI: `http://localhost:6890/swagger-ui.html`
 
 ### Variáveis de ambiente úteis
 

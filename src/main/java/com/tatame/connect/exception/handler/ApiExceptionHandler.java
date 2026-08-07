@@ -16,6 +16,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * Handler global de exceptions. Devolve sempre o formato padrão da API:
@@ -43,6 +44,22 @@ public class ApiExceptionHandler {
         return ResponseEntity
             .status(status)
             .body(buildResponse(status, message, request, Map.of()));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponseDto> handleNoResourceFoundException(
+        NoResourceFoundException exception,
+        HttpServletRequest request
+    ) {
+        log.warn(
+            "Route not found. status={}, path={}",
+            HttpStatus.NOT_FOUND.value(),
+            request.getRequestURI()
+        );
+
+        return ResponseEntity
+            .status(HttpStatus.NOT_FOUND)
+            .body(buildResponse(HttpStatus.NOT_FOUND, "Rota não encontrada", request, Map.of()));
     }
 
     @ExceptionHandler(AccessDeniedException.class)

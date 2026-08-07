@@ -10,6 +10,7 @@ import java.util.UUID;
 public record ProfessorProfileResponseDto(
     UUID id,
     UUID userId,
+    String nome,
     FaixaEnum faixa,
     String equipe,
     Integer anosExperiencia,

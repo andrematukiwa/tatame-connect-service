@@ -10,6 +10,7 @@ import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
@@ -40,7 +41,7 @@ public class VagaEntity extends BaseEntity {
     @Column(name = "faixa_minima", nullable = false, length = 20)
     private FaixaEnum faixaMinima;
 
-    @ElementCollection(targetClass = EspecialidadeEnum.class)
+    @ElementCollection(targetClass = EspecialidadeEnum.class, fetch = FetchType.EAGER)
     @CollectionTable(
         name = "vaga_especialidade",
         schema = "tatame",

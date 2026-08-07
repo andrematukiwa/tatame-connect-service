@@ -15,6 +15,7 @@ public final class ProfessorProfileConverter {
     public static ProfessorProfile toDomain(ProfessorProfileRequestDto dto) {
         return ProfessorProfile
             .builder()
+            .nome(dto.getNome())
             .faixa(dto.getFaixa())
             .equipe(dto.getEquipe())
             .anosExperiencia(dto.getAnosExperiencia())
@@ -35,6 +36,7 @@ public final class ProfessorProfileConverter {
         return ProfessorProfileEntity
             .builder()
             .userId(userId)
+            .nome(domain.getNome())
             .faixa(domain.getFaixa())
             .equipe(domain.getEquipe())
             .anosExperiencia(domain.getAnosExperiencia())
@@ -48,6 +50,7 @@ public final class ProfessorProfileConverter {
     }
 
     public static void updateEntity(ProfessorProfileEntity entity, ProfessorProfile domain) {
+        entity.setNome(domain.getNome());
         entity.setFaixa(domain.getFaixa());
         entity.setEquipe(domain.getEquipe());
         entity.setAnosExperiencia(domain.getAnosExperiencia());
@@ -67,6 +70,7 @@ public final class ProfessorProfileConverter {
         return new ProfessorProfileResponseDto(
             entity.getId(),
             entity.getUserId(),
+            entity.getNome(),
             entity.getFaixa(),
             entity.getEquipe(),
             entity.getAnosExperiencia(),

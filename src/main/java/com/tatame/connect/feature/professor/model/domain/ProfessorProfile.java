@@ -16,6 +16,7 @@ public class ProfessorProfile {
 
     private UUID id;
     private UUID userId;
+    private String nome;
     private FaixaEnum faixa;
     private String equipe;
     private Integer anosExperiencia;

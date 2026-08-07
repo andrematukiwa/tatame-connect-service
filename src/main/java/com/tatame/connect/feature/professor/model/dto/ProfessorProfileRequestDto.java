@@ -15,6 +15,9 @@ import lombok.Data;
 @Data
 public class ProfessorProfileRequestDto {
 
+    @NotBlank
+    private String nome;
+
     @NotNull
     private FaixaEnum faixa;
 

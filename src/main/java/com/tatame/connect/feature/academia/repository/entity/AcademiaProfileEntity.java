@@ -44,7 +44,7 @@ public class AcademiaProfileEntity extends BaseEntity {
     @Column(name = "tipo_espaco", nullable = false, length = 20)
     private TipoEspacoEnum tipoEspaco;
 
-    @ElementCollection(targetClass = EstruturaEnum.class)
+    @ElementCollection(targetClass = EstruturaEnum.class, fetch = jakarta.persistence.FetchType.EAGER)
     @CollectionTable(
         name = "academia_profile_estrutura",
         schema = "tatame",

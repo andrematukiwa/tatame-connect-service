@@ -35,6 +35,9 @@ public class ProfessorProfileEntity extends BaseEntity {
     @Column(name = "user_id", nullable = false, unique = true)
     private UUID userId;
 
+    @Column(name = "nome", nullable = false)
+    private String nome;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "faixa", nullable = false, length = 20)
     private FaixaEnum faixa;
@@ -45,7 +48,7 @@ public class ProfessorProfileEntity extends BaseEntity {
     @Column(name = "anos_experiencia", nullable = false)
     private Integer anosExperiencia;
 
-    @ElementCollection(targetClass = EspecialidadeEnum.class)
+    @ElementCollection(targetClass = EspecialidadeEnum.class, fetch = jakarta.persistence.FetchType.EAGER)
     @CollectionTable(
         name = "professor_profile_especialidade",
         schema = "tatame",
@@ -56,7 +59,7 @@ public class ProfessorProfileEntity extends BaseEntity {
     @Builder.Default
     private Set<EspecialidadeEnum> especialidades = new HashSet<>();
 
-    @ElementCollection(targetClass = DisponibilidadeEnum.class)
+    @ElementCollection(targetClass = DisponibilidadeEnum.class, fetch = jakarta.persistence.FetchType.EAGER)
     @CollectionTable(
         name = "professor_profile_disponibilidade",
         schema = "tatame",
