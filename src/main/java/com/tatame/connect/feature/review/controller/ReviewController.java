@@ -31,7 +31,10 @@ public class ReviewController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ReviewResponseDto> getById(@PathVariable UUID id) {
-        return ResponseEntity.ok(reviewService.getById(id));
+    public ResponseEntity<ReviewResponseDto> getById(
+        @CurrentUserId UUID userId,
+        @PathVariable UUID id
+    ) {
+        return ResponseEntity.ok(reviewService.getById(userId, id));
     }
 }

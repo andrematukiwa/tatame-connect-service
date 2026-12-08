@@ -8,5 +8,5 @@ public interface ReviewService {
 
     ReviewResponseDto create(UUID academiaId, ReviewRequestDto request);
 
-    ReviewResponseDto getById(UUID id);
+    ReviewResponseDto getById(UUID currentUserId, UUID id);
 }

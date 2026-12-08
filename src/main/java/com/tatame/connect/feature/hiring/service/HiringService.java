@@ -8,5 +8,5 @@ public interface HiringService {
 
     HiringResponseDto create(UUID academiaId, HiringRequestDto request);
 
-    HiringResponseDto getById(UUID id);
+    HiringResponseDto getById(UUID currentUserId, UUID id);
 }

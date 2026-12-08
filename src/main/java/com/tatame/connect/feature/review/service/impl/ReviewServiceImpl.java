@@ -54,11 +54,24 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     @Transactional(readOnly = true)
-    public ReviewResponseDto getById(UUID id) {
-        return ReviewConverter.toResponseDto(
-            reviewRepository
-                .findById(id)
-                .orElseThrow(() -> new NotFoundException("Avaliação não encontrada: " + id))
-        );
+    public ReviewResponseDto getById(UUID currentUserId, UUID id) {
+        ReviewEntity review = reviewRepository
+            .findById(id)
+            .orElseThrow(() -> new NotFoundException("Avaliação não encontrada: " + id));
+
+        boolean envolvido = hiringRepository
+            .findById(review.getHiringId())
+            .map(hiring -> hiring.getProfessorId().equals(currentUserId)
+                || vagaRepository
+                    .findById(hiring.getVagaId())
+                    .map(vaga -> vaga.getAcademiaId().equals(currentUserId))
+                    .orElse(false))
+            .orElse(false);
+
+        if (!envolvido) {
+            throw new NotFoundException("Avaliação não encontrada: " + id);
+        }
+
+        return ReviewConverter.toResponseDto(review);
     }
 }

@@ -5,4 +5,6 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface HiringRepository extends JpaRepository<HiringEntity, UUID> {
+
+    boolean existsByVagaId(UUID vagaId);
 }

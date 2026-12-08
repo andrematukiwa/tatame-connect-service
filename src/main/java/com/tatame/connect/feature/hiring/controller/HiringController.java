@@ -31,7 +31,10 @@ public class HiringController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<HiringResponseDto> getById(@PathVariable UUID id) {
-        return ResponseEntity.ok(hiringService.getById(id));
+    public ResponseEntity<HiringResponseDto> getById(
+        @CurrentUserId UUID userId,
+        @PathVariable UUID id
+    ) {
+        return ResponseEntity.ok(hiringService.getById(userId, id));
     }
 }
