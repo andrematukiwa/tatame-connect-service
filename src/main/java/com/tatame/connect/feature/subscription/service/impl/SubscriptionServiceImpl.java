@@ -1,5 +1,6 @@
 package com.tatame.connect.feature.subscription.service.impl;
 
+import com.tatame.connect.exception.base.BadRequestException;
 import com.tatame.connect.exception.base.NotFoundException;
 import com.tatame.connect.feature.subscription.converter.SubscriptionConverter;
 import com.tatame.connect.feature.subscription.exception.InvalidPlanoCheckoutException;
@@ -10,6 +11,7 @@ import com.tatame.connect.feature.subscription.repository.SubscriptionRepository
 import com.tatame.connect.feature.subscription.repository.entity.SubscriptionEntity;
 import com.tatame.connect.feature.subscription.service.SubscriptionService;
 import com.tatame.connect.feature.user.model.domain.PlanoEnum;
+import com.tatame.connect.feature.user.model.domain.TipoUsuarioEnum;
 import com.tatame.connect.feature.user.repository.UserRepository;
 import com.tatame.connect.feature.user.repository.entity.UserEntity;
 import java.time.LocalDate;
@@ -39,6 +41,16 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         UserEntity user = userRepository
             .findById(userId)
             .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
+
+        TipoUsuarioEnum tipoDoPlano = PlanoEnum.PREMIUM_ACADEMIA.equals(plano)
+            ? TipoUsuarioEnum.ACADEMIA
+            : TipoUsuarioEnum.PROFESSOR;
+
+        if (user.getTipo() != tipoDoPlano) {
+            throw new BadRequestException(
+                "O plano " + plano + " não está disponível para contas do tipo " + user.getTipo()
+            );
+        }
 
         SubscriptionEntity subscription = subscriptionRepository
             .findByUserId(userId)
