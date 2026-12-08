@@ -21,7 +21,7 @@ public interface ProfessorProfileRepository
 
     @Query(
         "select distinct p from ProfessorProfileEntity p join p.especialidades esp "
-            + "where p.cidade = :cidade "
+            + "where lower(p.cidade) = lower(:cidade) "
             + "and p.faixa in :faixasElegiveis "
             + "and esp in :especialidades"
     )
