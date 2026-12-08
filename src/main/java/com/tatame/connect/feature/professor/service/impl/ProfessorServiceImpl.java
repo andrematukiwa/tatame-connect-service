@@ -50,7 +50,7 @@ public class ProfessorServiceImpl implements ProfessorService {
     @Override
     @Transactional(readOnly = true)
     public ProfessorResponseDto getMyProfile(UUID userId) {
-        return ProfessorConverter.toResponseDto(getEntityByUserId(userId));
+        return toResponseDto(getEntityByUserId(userId));
     }
 
     @Override
@@ -59,7 +59,7 @@ public class ProfessorServiceImpl implements ProfessorService {
         ProfessorProfileEntity entity = getEntityByUserId(userId);
         ProfessorConverter.updateEntity(entity, request);
         professorProfileRepository.save(entity);
-        return ProfessorConverter.toResponseDto(entity);
+        return toResponseDto(entity);
     }
 
     @Override
@@ -73,7 +73,9 @@ public class ProfessorServiceImpl implements ProfessorService {
         }
 
         ProfessorProfileEntity entity = getEntityByUserId(userId);
-        String path = "professor/%s/foto-perfil".formatted(entity.getId());
+        String fotoAnterior = entity.getFotoUrl();
+        // Chave nova a cada envio: a URL muda, entao navegador e CDN nao mostram a foto antiga do cache.
+        String path = "professor/%s/foto-perfil-%s".formatted(entity.getId(), UUID.randomUUID());
 
         try {
             String url = storageService.uploadFile(path, foto.getInputStream(), foto.getSize(), foto.getContentType());
@@ -83,7 +85,8 @@ public class ProfessorServiceImpl implements ProfessorService {
         }
 
         professorProfileRepository.save(entity);
-        return ProfessorConverter.toResponseDto(entity);
+        storageService.deleteFileByUrl(fotoAnterior);
+        return toResponseDto(entity);
     }
 
     @Override
@@ -97,26 +100,34 @@ public class ProfessorServiceImpl implements ProfessorService {
         }
 
         ProfessorProfileEntity entity = getEntityByUserId(userId);
-        String path = "professor/%s/certificado".formatted(entity.getId());
+        String certificadoAnterior = entity.getCertificadoUrl();
+        String path = "professor/%s/certificado-%s".formatted(entity.getId(), UUID.randomUUID());
 
         try {
-            String url = storageService.uploadFile(
+            // Documento pessoal: vai para o bucket privado. A coluna guarda a chave, nao uma URL publica.
+            String key = storageService.uploadPrivateFile(
                 path, certificado.getInputStream(), certificado.getSize(), certificado.getContentType()
             );
-            entity.setCertificadoUrl(url);
+            entity.setCertificadoUrl(key);
         } catch (IOException exception) {
             throw new UncheckedIOException("Falha ao ler o arquivo enviado", exception);
         }
 
         professorProfileRepository.save(entity);
-        return ProfessorConverter.toResponseDto(entity);
+        if (isLegacyPublicUrl(certificadoAnterior)) {
+            storageService.deleteFileByUrl(certificadoAnterior);
+        } else {
+            storageService.deletePrivateFile(certificadoAnterior);
+        }
+        return toResponseDto(entity);
     }
 
     @Override
     @Transactional(readOnly = true)
     public ProfessorResponseDto getById(UUID professorId) {
-        return ProfessorConverter.toResponseDto(
-            professorProfileRepository.findById(professorId).orElseThrow(() -> new ProfessorNotFoundException(professorId))
+        return toResponseDto(
+            professorProfileRepository.findActiveById(professorId)
+                .orElseThrow(() -> new ProfessorNotFoundException(professorId))
         );
     }
 
@@ -124,7 +135,21 @@ public class ProfessorServiceImpl implements ProfessorService {
     @Transactional(readOnly = true)
     public Page<ProfessorResponseDto> search(ProfessorSearchFilter filter, Pageable pageable) {
         return professorProfileRepository.findAll(ProfessorSpecifications.withFilter(filter), pageable)
-            .map(ProfessorConverter::toResponseDto);
+            .map(this::toResponseDto);
+    }
+
+    private ProfessorResponseDto toResponseDto(ProfessorProfileEntity entity) {
+        ProfessorResponseDto dto = ProfessorConverter.toResponseDto(entity);
+        String certificado = entity.getCertificadoUrl();
+        if (certificado != null && !isLegacyPublicUrl(certificado)) {
+            dto.setCertificadoUrl(storageService.privateFileUrl(certificado));
+        }
+        return dto;
+    }
+
+    /** Certificados enviados antes do bucket privado guardam a URL publica completa. */
+    private static boolean isLegacyPublicUrl(String value) {
+        return value != null && (value.startsWith("http://") || value.startsWith("https://"));
     }
 
     private ProfessorProfileEntity getEntityByUserId(UUID userId) {

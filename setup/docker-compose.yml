@@ -61,7 +61,7 @@ services:
       - AWS_ACCESS_KEY_ID=test
       - AWS_SECRET_ACCESS_KEY=test
       - AWS_DEFAULT_REGION=us-east-1
-    entrypoint: ["sh", "-c", "aws --endpoint-url=http://localstack:4566 s3 mb s3://tatame-photos || true"]
+    entrypoint: ["sh", "-c", "aws --endpoint-url=http://localstack:4566 s3 mb s3://tatame-photos || true; aws --endpoint-url=http://localstack:4566 s3 mb s3://tatame-private || true"]
     networks:
       - tatame-network
 

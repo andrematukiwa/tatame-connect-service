@@ -49,7 +49,7 @@ O contrato completo está no Swagger UI: `http://localhost:8081/swagger-ui.html`
 
 Pré-requisitos: Docker, Java 21 e Maven.
 
-1. Suba a infraestrutura local (PostgreSQL, LocalStack com o bucket `tatame-photos` e RabbitMQ):
+1. Suba a infraestrutura local (PostgreSQL, LocalStack com os buckets `tatame-photos` e `tatame-private` e RabbitMQ):
 
    ```bash
    docker compose -f setup/docker-compose.yml up -d
@@ -77,6 +77,8 @@ Fora do profile `local`, a configuração vem de variáveis de ambiente:
 | `JWT_EXPIRATION_MINUTES` | Validade do token (padrão 7 dias) |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET` | Storage S3 ou compatível |
 | `S3_PUBLIC_BASE_URL` | URL pública usada nos links dos arquivos |
+| `S3_PRIVATE_BUCKET` | Bucket privado dos certificados (padrão `tatame-private`), lido só por URL assinada |
+| `S3_PRESIGNED_URL_MINUTES` | Validade da URL assinada do certificado (padrão 15) |
 | `CORS_ALLOWED_ORIGINS` | Origens liberadas para o front-end |
 
 ### Docker

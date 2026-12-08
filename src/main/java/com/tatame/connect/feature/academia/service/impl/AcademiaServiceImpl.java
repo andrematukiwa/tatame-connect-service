@@ -68,7 +68,9 @@ public class AcademiaServiceImpl implements AcademiaService {
         }
 
         AcademiaProfileEntity entity = getEntityByUserId(userId);
-        String path = "academia/%s/foto-capa".formatted(entity.getId());
+        String fotoAnterior = entity.getFotoCapaUrl();
+        // Chave nova a cada envio: a URL muda, entao navegador e CDN nao mostram a foto antiga do cache.
+        String path = "academia/%s/foto-capa-%s".formatted(entity.getId(), UUID.randomUUID());
 
         try {
             String url = storageService.uploadFile(path, fotoCapa.getInputStream(), fotoCapa.getSize(), fotoCapa.getContentType());
@@ -78,6 +80,7 @@ public class AcademiaServiceImpl implements AcademiaService {
         }
 
         academiaProfileRepository.save(entity);
+        storageService.deleteFileByUrl(fotoAnterior);
         return AcademiaConverter.toResponseDto(entity);
     }
 

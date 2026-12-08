@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -123,10 +124,10 @@ class AcademiaServiceImplTest {
         UUID academiaId = UUID.randomUUID();
         AcademiaProfileEntity entity = AcademiaProfileEntity.builder().id(academiaId).userId(userId).build();
         MockMultipartFile foto = new MockMultipartFile("foto", "capa.png", "image/png", "bytes".getBytes());
-        String expectedUrl = "http://localhost:9000/tatame-photos/academia/" + academiaId + "/foto-capa";
+        String expectedUrl = "http://localhost:9000/tatame-photos/academia/" + academiaId + "/foto-capa-nova";
 
         when(academiaProfileRepository.findByUserId(userId)).thenReturn(Optional.of(entity));
-        when(storageService.uploadFile(eq("academia/" + academiaId + "/foto-capa"), any(), eq((long) foto.getSize()), eq("image/png")))
+        when(storageService.uploadFile(startsWith("academia/" + academiaId + "/foto-capa-"), any(), eq((long) foto.getSize()), eq("image/png")))
             .thenReturn(expectedUrl);
 
         AcademiaResponseDto result = academiaService.updateMyPhoto(userId, foto);
