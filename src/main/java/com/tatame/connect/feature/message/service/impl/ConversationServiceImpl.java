@@ -1,6 +1,8 @@
 package com.tatame.connect.feature.message.service.impl;
 
+import com.tatame.connect.exception.base.BadRequestException;
 import com.tatame.connect.exception.base.ForbiddenException;
+import com.tatame.connect.exception.base.NotFoundException;
 import com.tatame.connect.feature.message.converter.ConversationConverter;
 import com.tatame.connect.feature.message.converter.MessageConverter;
 import com.tatame.connect.feature.message.exception.ConversationLimitExceededException;
@@ -41,6 +43,27 @@ public class ConversationServiceImpl implements ConversationService {
         UserEntity autor = userRepository
             .findById(currentUserId)
             .orElseThrow(() -> new ForbiddenException("Usuário não encontrado"));
+
+        if (currentUserId.equals(participanteBId)) {
+            throw new BadRequestException("Não é possível iniciar uma conversa consigo mesmo");
+        }
+
+        if (!userRepository.existsById(participanteBId)) {
+            throw new NotFoundException("Usuário não encontrado: " + participanteBId);
+        }
+
+        // Reaproveita a conversa já existente entre os dois (em qualquer direção),
+        // para não duplicar a thread nem consumir a cota do plano GRATUITO.
+        var existente = conversationRepository
+            .findFirstByParticipanteAIdAndParticipanteBIdOrderByCreatedAtAsc(currentUserId, participanteBId)
+            .or(() -> conversationRepository.findFirstByParticipanteAIdAndParticipanteBIdOrderByCreatedAtAsc(
+                participanteBId,
+                currentUserId
+            ));
+
+        if (existente.isPresent()) {
+            return ConversationConverter.toResponseDto(existente.get());
+        }
 
         if (PlanoEnum.GRATUITO.equals(autor.getPlano())) {
             LocalDateTime inicioDoMes = LocalDate
@@ -110,7 +133,7 @@ public class ConversationServiceImpl implements ConversationService {
         getOwnedConversation(currentUserId, conversationId);
 
         return messageRepository
-            .findByConversationIdOrderByCreatedAtAsc(conversationId, pageable)
+            .findByConversationIdOrderByCreatedAtDesc(conversationId, pageable)
             .map(MessageConverter::toResponseDto);
     }
 

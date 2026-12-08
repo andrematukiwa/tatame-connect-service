@@ -20,6 +20,11 @@ public interface ConversationRepository extends JpaRepository<ConversationEntity
         UUID participanteBId
     );
 
+    Optional<ConversationEntity> findFirstByParticipanteAIdAndParticipanteBIdOrderByCreatedAtAsc(
+        UUID participanteAId,
+        UUID participanteBId
+    );
+
     Optional<ConversationEntity> findByParticipanteAIdAndParticipanteBId(
         UUID participanteAId,
         UUID participanteBId

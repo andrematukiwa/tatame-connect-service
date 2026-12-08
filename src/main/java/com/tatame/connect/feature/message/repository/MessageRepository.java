@@ -8,7 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface MessageRepository extends JpaRepository<MessageEntity, UUID> {
 
-    Page<MessageEntity> findByConversationIdOrderByCreatedAtAsc(
+    /** Mais recentes primeiro: a página 0 sempre traz as últimas mensagens. */
+    Page<MessageEntity> findByConversationIdOrderByCreatedAtDesc(
         UUID conversationId,
         Pageable pageable
     );
