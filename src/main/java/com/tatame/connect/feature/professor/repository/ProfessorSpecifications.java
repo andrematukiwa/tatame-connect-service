@@ -1,5 +1,6 @@
 package com.tatame.connect.feature.professor.repository;
 
+import com.tatame.connect.feature.auth.repository.entity.UserEntity;
 import com.tatame.connect.feature.professor.model.dto.ProfessorSearchFilter;
 import com.tatame.connect.feature.professor.repository.entity.ProfessorProfileEntity;
 import jakarta.persistence.criteria.Predicate;
@@ -15,6 +16,12 @@ public final class ProfessorSpecifications {
         return (root, query, cb) -> {
             query.distinct(true);
             List<Predicate> predicates = new ArrayList<>();
+
+            // Contas desativadas nao aparecem para as academias.
+            var usuariosAtivos = query.subquery(java.util.UUID.class);
+            var user = usuariosAtivos.from(UserEntity.class);
+            usuariosAtivos.select(user.get("id")).where(cb.isTrue(user.get("ativo")));
+            predicates.add(root.get("userId").in(usuariosAtivos));
 
             if (filter.cidade() != null && !filter.cidade().isBlank()) {
                 predicates.add(cb.equal(cb.lower(root.get("cidade")), filter.cidade().trim().toLowerCase()));

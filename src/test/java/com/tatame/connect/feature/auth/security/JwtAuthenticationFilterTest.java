@@ -7,6 +7,8 @@ import static org.mockito.Mockito.when;
 
 import com.tatame.connect.feature.auth.model.domain.RoleEnum;
 import jakarta.servlet.FilterChain;
+import com.tatame.connect.feature.auth.repository.UserRepository;
+import com.tatame.connect.feature.auth.repository.entity.UserEntity;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -28,6 +30,9 @@ class JwtAuthenticationFilterTest {
     @Mock
     private FilterChain filterChain;
 
+    @Mock
+    private UserRepository userRepository;
+
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
@@ -43,8 +48,9 @@ class JwtAuthenticationFilterTest {
         var response = new MockHttpServletResponse();
 
         when(jwtService.parseToken("token-valido")).thenReturn(Optional.of(authenticatedUser));
+        when(userRepository.findById(userId)).thenReturn(Optional.of(UserEntity.builder().id(userId).ativo(true).build()));
 
-        new JwtAuthenticationFilter(jwtService).doFilterInternal(request, response, filterChain);
+        new JwtAuthenticationFilter(jwtService, userRepository).doFilterInternal(request, response, filterChain);
 
         var authentication = (UsernamePasswordAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
         assertThat(authentication).isNotNull();
@@ -54,11 +60,29 @@ class JwtAuthenticationFilterTest {
     }
 
     @Test
+    void doFilterInternal_tokenValidoDeContaDesativada_naoAutentica() throws Exception {
+        UUID userId = UUID.randomUUID();
+        var authenticatedUser = new JwtService.AuthenticatedUser(userId, RoleEnum.PROFESSOR);
+
+        var request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer token-valido");
+        var response = new MockHttpServletResponse();
+
+        when(jwtService.parseToken("token-valido")).thenReturn(Optional.of(authenticatedUser));
+        when(userRepository.findById(userId)).thenReturn(Optional.of(UserEntity.builder().id(userId).ativo(false).build()));
+
+        new JwtAuthenticationFilter(jwtService, userRepository).doFilterInternal(request, response, filterChain);
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        verify(filterChain).doFilter(request, response);
+    }
+
+    @Test
     void doFilterInternal_semHeaderDeAutorizacao_naoAutenticaESeguiAFrente() throws Exception {
         var request = new MockHttpServletRequest();
         var response = new MockHttpServletResponse();
 
-        new JwtAuthenticationFilter(jwtService).doFilterInternal(request, response, filterChain);
+        new JwtAuthenticationFilter(jwtService, userRepository).doFilterInternal(request, response, filterChain);
 
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
         verify(filterChain).doFilter(request, response);
@@ -73,7 +97,7 @@ class JwtAuthenticationFilterTest {
 
         when(jwtService.parseToken("token-invalido")).thenReturn(Optional.empty());
 
-        new JwtAuthenticationFilter(jwtService).doFilterInternal(request, response, filterChain);
+        new JwtAuthenticationFilter(jwtService, userRepository).doFilterInternal(request, response, filterChain);
 
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
         verify(filterChain).doFilter(request, response);
