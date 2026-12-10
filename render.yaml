@@ -1,0 +1,64 @@
+# Blueprint do ambiente de TESTE no Render (https://render.com/docs/blueprint-spec).
+# Cria a API (Docker) e um PostgreSQL. O deploy é disparado pelo GitHub Actions
+# depois que os testes passam, por isso o auto deploy do Render fica desligado.
+
+services:
+  - type: web
+    name: tatame-connect-service-teste
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: master
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: tatame-db-teste
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: tatame-db-teste
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: tatame-db-teste
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: tatame-db-teste
+          property: user
+      - key: DB_PASS
+        fromDatabase:
+          name: tatame-db-teste
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      # Storage S3 compatível (ex.: Cloudflare R2). Preenchidos no painel do Render.
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_PRIVATE_BUCKET
+        sync: false
+      - key: S3_PUBLIC_BASE_URL
+        sync: false
+      # Domínio do front na Vercel, ex.: https://tatame-connect-web*.vercel.app
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=75
+
+databases:
+  - name: tatame-db-teste
+    plan: free
+    region: virginia
+    databaseName: tatame
+    user: tatame
