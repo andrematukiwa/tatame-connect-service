@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -173,17 +174,20 @@ class ProfessorServiceImplTest {
     void updateMyPhoto_arquivoValido_enviaParaStorageEAtualizaFotoUrl() {
         UUID userId = UUID.randomUUID();
         UUID professorId = UUID.randomUUID();
-        ProfessorProfileEntity entity = ProfessorProfileEntity.builder().id(professorId).userId(userId).build();
+        String fotoAnterior = "http://localhost:9000/tatame-photos/professor/" + professorId + "/foto-perfil-antiga";
+        ProfessorProfileEntity entity = ProfessorProfileEntity.builder().id(professorId).userId(userId).fotoUrl(fotoAnterior).build();
         MockMultipartFile foto = new MockMultipartFile("foto", "foto.jpg", "image/jpeg", "bytes-da-imagem".getBytes());
+        String novaUrl = "http://localhost:9000/tatame-photos/professor/" + professorId + "/foto-perfil-nova";
 
         when(professorProfileRepository.findByUserId(userId)).thenReturn(Optional.of(entity));
-        when(storageService.uploadFile(eq("professor/" + professorId + "/foto-perfil"), any(), eq((long) foto.getSize()), eq("image/jpeg")))
-            .thenReturn("http://localhost:9000/tatame-photos/professor/" + professorId + "/foto-perfil");
+        when(storageService.uploadFile(startsWith("professor/" + professorId + "/foto-perfil-"), any(), eq((long) foto.getSize()), eq("image/jpeg")))
+            .thenReturn(novaUrl);
 
         ProfessorResponseDto result = professorService.updateMyPhoto(userId, foto);
 
-        assertThat(result.getFotoUrl()).isEqualTo("http://localhost:9000/tatame-photos/professor/" + professorId + "/foto-perfil");
+        assertThat(result.getFotoUrl()).isEqualTo(novaUrl);
         verify(professorProfileRepository).save(entity);
+        verify(storageService).deleteFileByUrl(fotoAnterior);
     }
 
     @Test
@@ -209,23 +213,27 @@ class ProfessorServiceImplTest {
         UUID professorId = UUID.randomUUID();
         ProfessorProfileEntity entity = ProfessorProfileEntity.builder().id(professorId).userId(userId).build();
         MockMultipartFile certificado = new MockMultipartFile("certificado", "faixa-preta.pdf", "application/pdf", "bytes-do-pdf".getBytes());
-        String expectedUrl = "http://localhost:9000/tatame-photos/professor/" + professorId + "/certificado";
+        String key = "professor/" + professorId + "/certificado-123";
+        String presignedUrl = "http://localhost:4566/tatame-private/" + key + "?X-Amz-Signature=abc";
 
         when(professorProfileRepository.findByUserId(userId)).thenReturn(Optional.of(entity));
-        when(storageService.uploadFile(
-            eq("professor/" + professorId + "/certificado"), any(), eq((long) certificado.getSize()), eq("application/pdf")
-        )).thenReturn(expectedUrl);
+        when(storageService.uploadPrivateFile(
+            startsWith("professor/" + professorId + "/certificado-"), any(), eq((long) certificado.getSize()), eq("application/pdf")
+        )).thenReturn(key);
+        when(storageService.privateFileUrl(key)).thenReturn(presignedUrl);
 
         ProfessorResponseDto result = professorService.updateMyCertificado(userId, certificado);
 
-        assertThat(result.getCertificadoUrl()).isEqualTo(expectedUrl);
+        assertThat(entity.getCertificadoUrl()).isEqualTo(key);
+        assertThat(result.getCertificadoUrl()).isEqualTo(presignedUrl);
         verify(professorProfileRepository).save(entity);
+        verify(storageService, never()).uploadFile(any(), any(), org.mockito.ArgumentMatchers.anyLong(), any());
     }
 
     @Test
     void getById_professorNaoExiste_lancaProfessorNotFoundException() {
         UUID professorId = UUID.randomUUID();
-        when(professorProfileRepository.findById(professorId)).thenReturn(Optional.empty());
+        when(professorProfileRepository.findActiveById(professorId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> professorService.getById(professorId)).isInstanceOf(ProfessorNotFoundException.class);
     }

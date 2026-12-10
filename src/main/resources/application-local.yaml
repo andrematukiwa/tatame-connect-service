@@ -20,6 +20,7 @@ aws:
     secret-key: test
     path-style-access: true
     bucket: tatame-photos
+    private-bucket: tatame-private
     public-base-url: http://localhost:4566/tatame-photos
 
 cors:

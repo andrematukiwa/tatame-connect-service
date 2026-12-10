@@ -1,5 +1,7 @@
 package com.tatame.connect.feature.auth.security;
 
+import com.tatame.connect.feature.auth.repository.UserRepository;
+import com.tatame.connect.feature.auth.repository.entity.UserEntity;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,6 +22,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
     @Override
     protected void doFilterInternal(
@@ -31,7 +34,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (header != null && header.startsWith(BEARER_PREFIX)) {
             String token = header.substring(BEARER_PREFIX.length());
-            jwtService.parseToken(token).ifPresent(authenticatedUser -> {
+            jwtService.parseToken(token)
+                // Um token emitido antes da desativacao da conta deixa de valer na hora.
+                .filter(authenticatedUser -> userRepository.findById(authenticatedUser.userId())
+                    .map(UserEntity::isAtivo)
+                    .orElse(false))
+                .ifPresent(authenticatedUser -> {
                 var authority = new SimpleGrantedAuthority("ROLE_" + authenticatedUser.role().name());
                 var authentication = new UsernamePasswordAuthenticationToken(
                     authenticatedUser.userId(),
