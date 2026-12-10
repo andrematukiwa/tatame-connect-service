@@ -73,6 +73,7 @@ Fora do profile `local`, a configuração vem de variáveis de ambiente:
 |---|---|
 | `PORT` | Porta HTTP (padrão `8081`) |
 | `JDBC_URL`, `DB_USER`, `DB_PASS` | Conexão com o PostgreSQL |
+| `DB_HOST`, `DB_PORT`, `DB_NAME` | Alternativa ao `JDBC_URL`: a URL é montada com eles quando `JDBC_URL` não existe |
 | `JWT_SECRET` | Chave de assinatura do JWT |
 | `JWT_EXPIRATION_MINUTES` | Validade do token (padrão 7 dias) |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET` | Storage S3 ou compatível |
@@ -86,6 +87,27 @@ Fora do profile `local`, a configuração vem de variáveis de ambiente:
 ```bash
 docker build -t tatame-connect-service .
 ```
+
+## Esteira (CI/CD)
+
+O workflow `.github/workflows/ci-cd.yml` roda em todo pull request e em todo push na `master`:
+
+1. **Testes e build**: `mvn verify` e build da imagem Docker.
+2. **Deploy no ambiente de teste** (só na `master`, depois dos testes): chama o deploy hook do Render, que faz o build pelo `Dockerfile`.
+
+### Configurar o ambiente de teste (uma vez)
+
+1. No Render, crie os recursos pelo Blueprint: **New > Blueprint**, aponte para este repositório e ele lê o `render.yaml` (API Docker + PostgreSQL, plano gratuito).
+2. Preencha no painel as variáveis marcadas como manuais: `S3_*` (ex.: Cloudflare R2, com um bucket público para fotos e um privado para certificados) e `CORS_ALLOWED_ORIGINS` (domínio do front na Vercel).
+3. Crie o schema no banco uma vez, pela *External Database URL* do Render:
+
+   ```bash
+   psql "<EXTERNAL_DATABASE_URL>" -f setup/db/dumps/V_01_schema.sql
+   ```
+
+4. Em **Settings > Deploy Hook** do serviço no Render, copie a URL. No GitHub, em **Settings > Environments**, crie o ambiente `teste` com o segredo `RENDER_DEPLOY_HOOK_URL` (essa URL) e a variável `API_URL` (URL pública da API).
+
+Sem o segredo, o job de deploy só avisa e termina sem erro.
 
 ## Testes
 

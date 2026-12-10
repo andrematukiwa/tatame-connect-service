@@ -10,7 +10,7 @@ spring:
       max-file-size: 5MB
       max-request-size: 5MB
   datasource:
-    url: ${JDBC_URL:jdbc:postgresql://localhost:5432/tatame}
+    url: ${JDBC_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:tatame}}
     username: ${DB_USER:root}
     password: ${DB_PASS:root}
     hikari:
