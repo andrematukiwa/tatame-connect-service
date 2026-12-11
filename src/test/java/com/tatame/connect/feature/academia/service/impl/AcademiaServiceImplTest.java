@@ -11,7 +11,9 @@ import static org.mockito.Mockito.when;
 import com.tatame.connect.exception.base.BadRequestException;
 import com.tatame.connect.feature.academia.exception.AcademiaNotFoundException;
 import com.tatame.connect.feature.academia.model.domain.TipoEspacoEnum;
+import com.tatame.connect.feature.academia.model.dto.AcademiaPublicResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaResponseDto;
+import com.tatame.connect.feature.academia.model.dto.AcademiaSearchFilter;
 import com.tatame.connect.feature.academia.model.dto.AcademiaSignupRequestDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaUpdateRequestDto;
 import com.tatame.connect.feature.academia.repository.AcademiaProfileRepository;
@@ -21,6 +23,7 @@ import com.tatame.connect.feature.auth.model.dto.AuthResponseDto;
 import com.tatame.connect.feature.auth.repository.entity.UserEntity;
 import com.tatame.connect.feature.auth.service.AuthService;
 import com.tatame.connect.feature.storage.StorageService;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +32,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.mock.web.MockMultipartFile;
 
 @ExtendWith(MockitoExtension.class)
@@ -133,5 +140,55 @@ class AcademiaServiceImplTest {
         AcademiaResponseDto result = academiaService.updateMyPhoto(userId, foto);
 
         assertThat(result.getFotoCapaUrl()).isEqualTo(expectedUrl);
+    }
+
+    private AcademiaProfileEntity buildEntity() {
+        return AcademiaProfileEntity.builder()
+            .id(UUID.randomUUID())
+            .userId(UUID.randomUUID())
+            .nomeAcademia("Gracie Barra Mooca")
+            .responsavel("Carlos Gracie")
+            .telefoneWhatsapp("(11) 99999-0000")
+            .cidade("Sao Paulo")
+            .bairro("Mooca")
+            .tipoEspaco(TipoEspacoEnum.ACADEMIA)
+            .fotoCapaUrl("https://cdn/academia.png")
+            .build();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void search_devolveSoDadosPublicos() {
+        var pageable = PageRequest.of(0, 20);
+        when(academiaProfileRepository.findAll(any(Specification.class), eq(pageable)))
+            .thenReturn(new PageImpl<>(List.of(buildEntity()), pageable, 1));
+
+        Page<AcademiaPublicResponseDto> result =
+            academiaService.search(new AcademiaSearchFilter(null, "Sao Paulo", null), pageable);
+
+        assertThat(result.getTotalElements()).isEqualTo(1);
+        AcademiaPublicResponseDto dto = result.getContent().get(0);
+        assertThat(dto.getNomeAcademia()).isEqualTo("Gracie Barra Mooca");
+        assertThat(dto.getBairro()).isEqualTo("Mooca");
+        assertThat(dto.getFotoCapaUrl()).isEqualTo("https://cdn/academia.png");
+    }
+
+    @Test
+    void getById_academiaAtiva_devolveDadosPublicos() {
+        AcademiaProfileEntity entity = buildEntity();
+        when(academiaProfileRepository.findActiveById(entity.getId())).thenReturn(Optional.of(entity));
+
+        AcademiaPublicResponseDto dto = academiaService.getById(entity.getId());
+
+        assertThat(dto.getId()).isEqualTo(entity.getId());
+        assertThat(dto.getTipoEspaco()).isEqualTo(TipoEspacoEnum.ACADEMIA);
+    }
+
+    @Test
+    void getById_inexistenteOuDesativada_lancaNotFound() {
+        UUID id = UUID.randomUUID();
+        when(academiaProfileRepository.findActiveById(id)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> academiaService.getById(id)).isInstanceOf(AcademiaNotFoundException.class);
     }
 }
