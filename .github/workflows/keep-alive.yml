@@ -1,0 +1,37 @@
+name: Manter API acordada
+
+# O plano gratuito do Render desliga o serviço após ~15 min sem acesso, e a
+# subida seguinte leva ~3 min. Este ping a cada 5 min mantém a API de teste
+# ligada (o plano dá 750 h/mês, o bastante para um serviço o mês inteiro).
+# O GitHub pode atrasar execuções agendadas; por isso o intervalo é menor que 15 min.
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Ping no health check
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      API_URL: ${{ vars.KEEPALIVE_API_URL }}
+    steps:
+      - name: Chama /actuator/health
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "::warning::Variável KEEPALIVE_API_URL não configurada no repositório; ping pulado."
+            exit 0
+          fi
+          # Até 5 min de espera: se a API tiver dormido, este ping é o que a acorda.
+          if curl -fsS -m 300 -o /dev/null -w "HTTP %{http_code} em %{time_total}s\n" "$API_URL/actuator/health"; then
+            exit 0
+          fi
+          echo "::warning::A API não respondeu ao health check."
