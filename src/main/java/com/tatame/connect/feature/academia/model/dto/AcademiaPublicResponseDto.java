@@ -8,9 +8,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Dados da academia que um professor pode ver.
- * Sem WhatsApp e sem o nome do responsavel: o contato so e liberado depois que o
- * professor demonstrar interesse em uma vaga (proxima etapa).
+ * Dados da academia na busca feita por professores.
+ * Sem WhatsApp (que so aparece no detalhe, AcademiaDetailResponseDto) e sem o nome do responsavel.
  */
 @Data
 @Builder

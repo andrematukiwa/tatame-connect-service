@@ -1,5 +1,6 @@
 package com.tatame.connect.feature.academia.service;
 
+import com.tatame.connect.feature.academia.model.dto.AcademiaDetailResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaPublicResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaSearchFilter;
@@ -23,5 +24,5 @@ public interface AcademiaService {
 
     Page<AcademiaPublicResponseDto> search(AcademiaSearchFilter filter, Pageable pageable);
 
-    AcademiaPublicResponseDto getById(UUID academiaId);
+    AcademiaDetailResponseDto getById(UUID academiaId);
 }

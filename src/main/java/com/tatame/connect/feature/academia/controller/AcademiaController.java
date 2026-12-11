@@ -1,6 +1,7 @@
 package com.tatame.connect.feature.academia.controller;
 
 import com.tatame.connect.feature.academia.model.domain.TipoEspacoEnum;
+import com.tatame.connect.feature.academia.model.dto.AcademiaDetailResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaPublicResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaSearchFilter;
@@ -79,9 +80,10 @@ public class AcademiaController {
         return ResponseEntity.ok(academiaService.search(new AcademiaSearchFilter(nome, cidade, tipoEspaco), pageable));
     }
 
+    /** Detalhe para professores, com o WhatsApp para contato direto. Nao inclui responsavel. */
     @PreAuthorize("hasRole('PROFESSOR')")
     @GetMapping("/{id}")
-    public ResponseEntity<AcademiaPublicResponseDto> getById(@PathVariable UUID id) {
+    public ResponseEntity<AcademiaDetailResponseDto> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(academiaService.getById(id));
     }
 }

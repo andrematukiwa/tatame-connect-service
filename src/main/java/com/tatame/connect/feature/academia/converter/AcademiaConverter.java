@@ -1,5 +1,6 @@
 package com.tatame.connect.feature.academia.converter;
 
+import com.tatame.connect.feature.academia.model.dto.AcademiaDetailResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaPublicResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaSignupRequestDto;
@@ -32,7 +33,20 @@ public final class AcademiaConverter {
         entity.setTipoEspaco(dto.getTipoEspaco());
     }
 
-    /** Versao para professores: sem WhatsApp e sem responsavel. */
+    /** Detalhe para professores: com WhatsApp, sem responsavel. */
+    public static AcademiaDetailResponseDto toDetailResponseDto(AcademiaProfileEntity entity) {
+        return AcademiaDetailResponseDto.builder()
+            .id(entity.getId())
+            .nomeAcademia(entity.getNomeAcademia())
+            .telefoneWhatsapp(entity.getTelefoneWhatsapp())
+            .cidade(entity.getCidade())
+            .bairro(entity.getBairro())
+            .tipoEspaco(entity.getTipoEspaco())
+            .fotoCapaUrl(entity.getFotoCapaUrl())
+            .build();
+    }
+
+    /** Busca para professores: sem WhatsApp e sem responsavel. */
     public static AcademiaPublicResponseDto toPublicResponseDto(AcademiaProfileEntity entity) {
         return AcademiaPublicResponseDto.builder()
             .id(entity.getId())

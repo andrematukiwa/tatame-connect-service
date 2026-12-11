@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import com.tatame.connect.exception.base.BadRequestException;
 import com.tatame.connect.feature.academia.exception.AcademiaNotFoundException;
 import com.tatame.connect.feature.academia.model.domain.TipoEspacoEnum;
+import com.tatame.connect.feature.academia.model.dto.AcademiaDetailResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaPublicResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaSearchFilter;
@@ -174,13 +175,14 @@ class AcademiaServiceImplTest {
     }
 
     @Test
-    void getById_academiaAtiva_devolveDadosPublicos() {
+    void getById_academiaAtiva_devolveDadosComWhatsapp() {
         AcademiaProfileEntity entity = buildEntity();
         when(academiaProfileRepository.findActiveById(entity.getId())).thenReturn(Optional.of(entity));
 
-        AcademiaPublicResponseDto dto = academiaService.getById(entity.getId());
+        AcademiaDetailResponseDto dto = academiaService.getById(entity.getId());
 
         assertThat(dto.getId()).isEqualTo(entity.getId());
+        assertThat(dto.getTelefoneWhatsapp()).isEqualTo("(11) 99999-0000");
         assertThat(dto.getTipoEspaco()).isEqualTo(TipoEspacoEnum.ACADEMIA);
     }
 

@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.tatame.connect.feature.academia.model.domain.TipoEspacoEnum;
+import com.tatame.connect.feature.academia.model.dto.AcademiaDetailResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaPublicResponseDto;
 import com.tatame.connect.feature.academia.service.AcademiaService;
 import java.util.List;
@@ -60,14 +61,20 @@ class AcademiaControllerTest {
     }
 
     @Test
-    void getById_devolveAcademiaSemContato() throws Exception {
-        AcademiaPublicResponseDto dto = academia();
+    void getById_devolveWhatsappMasNaoResponsavel() throws Exception {
+        AcademiaDetailResponseDto dto = AcademiaDetailResponseDto.builder()
+            .id(UUID.randomUUID())
+            .nomeAcademia("Gracie Barra Mooca")
+            .telefoneWhatsapp("(11) 99999-0000")
+            .bairro("Mooca")
+            .build();
         when(academiaService.getById(dto.getId())).thenReturn(dto);
 
         mockMvc.perform(get("/academias/{id}", dto.getId()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.bairro").value("Mooca"))
-            .andExpect(jsonPath("$.telefoneWhatsapp").doesNotExist());
+            .andExpect(jsonPath("$.telefoneWhatsapp").value("(11) 99999-0000"))
+            .andExpect(jsonPath("$.responsavel").doesNotExist());
     }
 
     @Test
