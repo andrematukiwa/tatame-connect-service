@@ -3,10 +3,13 @@ package com.tatame.connect.feature.academia.service.impl;
 import com.tatame.connect.exception.base.BadRequestException;
 import com.tatame.connect.feature.academia.converter.AcademiaConverter;
 import com.tatame.connect.feature.academia.exception.AcademiaNotFoundException;
+import com.tatame.connect.feature.academia.model.dto.AcademiaPublicResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaResponseDto;
+import com.tatame.connect.feature.academia.model.dto.AcademiaSearchFilter;
 import com.tatame.connect.feature.academia.model.dto.AcademiaSignupRequestDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaUpdateRequestDto;
 import com.tatame.connect.feature.academia.repository.AcademiaProfileRepository;
+import com.tatame.connect.feature.academia.repository.AcademiaSpecifications;
 import com.tatame.connect.feature.academia.repository.entity.AcademiaProfileEntity;
 import com.tatame.connect.feature.academia.service.AcademiaService;
 import com.tatame.connect.feature.auth.model.domain.RoleEnum;
@@ -19,6 +22,8 @@ import java.io.UncheckedIOException;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -82,6 +87,22 @@ public class AcademiaServiceImpl implements AcademiaService {
         academiaProfileRepository.save(entity);
         storageService.deleteFileByUrl(fotoAnterior);
         return AcademiaConverter.toResponseDto(entity);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<AcademiaPublicResponseDto> search(AcademiaSearchFilter filter, Pageable pageable) {
+        return academiaProfileRepository.findAll(AcademiaSpecifications.withFilter(filter), pageable)
+            .map(AcademiaConverter::toPublicResponseDto);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AcademiaPublicResponseDto getById(UUID academiaId) {
+        return AcademiaConverter.toPublicResponseDto(
+            academiaProfileRepository.findActiveById(academiaId)
+                .orElseThrow(() -> new AcademiaNotFoundException("Academia nao encontrada"))
+        );
     }
 
     private AcademiaProfileEntity getEntityByUserId(UUID userId) {
