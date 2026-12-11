@@ -3,6 +3,7 @@ package com.tatame.connect.feature.academia.service.impl;
 import com.tatame.connect.exception.base.BadRequestException;
 import com.tatame.connect.feature.academia.converter.AcademiaConverter;
 import com.tatame.connect.feature.academia.exception.AcademiaNotFoundException;
+import com.tatame.connect.feature.academia.model.dto.AcademiaDetailResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaPublicResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaResponseDto;
 import com.tatame.connect.feature.academia.model.dto.AcademiaSearchFilter;
@@ -98,8 +99,8 @@ public class AcademiaServiceImpl implements AcademiaService {
 
     @Override
     @Transactional(readOnly = true)
-    public AcademiaPublicResponseDto getById(UUID academiaId) {
-        return AcademiaConverter.toPublicResponseDto(
+    public AcademiaDetailResponseDto getById(UUID academiaId) {
+        return AcademiaConverter.toDetailResponseDto(
             academiaProfileRepository.findActiveById(academiaId)
                 .orElseThrow(() -> new AcademiaNotFoundException("Academia nao encontrada"))
         );
