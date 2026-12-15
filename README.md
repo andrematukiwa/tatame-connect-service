@@ -55,7 +55,7 @@ Pré-requisitos: Docker, Java 21 e Maven.
    docker compose -f setup/docker-compose.yml up -d
    ```
 
-   O schema do banco é criado pelo script `setup/db/dumps/V_01_schema.sql` na primeira subida do PostgreSQL.
+   As tabelas são criadas pela própria API ao subir, pelas migrações do Flyway em `src/main/resources/db/migration`.
 
 2. Rode a API com o profile `local`:
 
@@ -99,11 +99,7 @@ O workflow `.github/workflows/ci-cd.yml` roda em todo pull request e em todo pus
 
 1. No Render, crie os recursos pelo Blueprint: **New > Blueprint**, aponte para este repositório e ele lê o `render.yaml` (API Docker + PostgreSQL, plano gratuito).
 2. Preencha no painel as variáveis marcadas como manuais: `S3_*` (ex.: Cloudflare R2, com um bucket público para fotos e um privado para certificados) e `CORS_ALLOWED_ORIGINS` (domínio do front na Vercel).
-3. Crie o schema no banco uma vez, pela *External Database URL* do Render:
-
-   ```bash
-   psql "<EXTERNAL_DATABASE_URL>" -f setup/db/dumps/V_01_schema.sql
-   ```
+3. Não é preciso criar tabelas: a API aplica as migrações do Flyway (`src/main/resources/db/migration`) toda vez que sobe.
 
 4. Em **Settings > Deploy Hook** do serviço no Render, copie a URL. No GitHub, em **Settings > Environments**, crie o ambiente `teste` com o segredo `RENDER_DEPLOY_HOOK_URL` (essa URL) e a variável `API_URL` (URL pública da API).
 

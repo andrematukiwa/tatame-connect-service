@@ -16,6 +16,15 @@ spring:
     hikari:
       maximum-pool-size: 5
       minimum-idle: 2
+  # Migracoes do banco: src/main/resources/db/migration (V1__..., V2__...).
+  # Rodam sozinhas quando a API sobe, antes do Hibernate validar as tabelas.
+  # Bancos criados antes do Flyway ja tem o schema da V1: sao marcados como V1 e seguem dali.
+  flyway:
+    schemas: tatame
+    default-schema: tatame
+    baseline-on-migrate: true
+    baseline-version: 1
+    baseline-description: schema criado antes do Flyway
   jpa:
     properties:
       hibernate:
