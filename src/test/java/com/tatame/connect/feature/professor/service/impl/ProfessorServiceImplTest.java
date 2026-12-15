@@ -248,7 +248,7 @@ class ProfessorServiceImplTest {
             .valorPretendido(BigDecimal.TEN)
             .build();
         Page<ProfessorProfileEntity> page = new PageImpl<>(java.util.List.of(entity));
-        ProfessorSearchFilter filter = new ProfessorSearchFilter("Sao Paulo", null, null, null, null, null, null);
+        ProfessorSearchFilter filter = new ProfessorSearchFilter("Sao Paulo", null, null, null, null, null, null, null, null);
         Pageable pageable = org.springframework.data.domain.PageRequest.of(0, 20);
 
         when(professorProfileRepository.findAll(org.mockito.ArgumentMatchers.<Specification<ProfessorProfileEntity>>any(), eq(pageable)))
@@ -258,5 +258,39 @@ class ProfessorServiceImplTest {
 
         assertThat(result.getTotalElements()).isEqualTo(1);
         assertThat(result.getContent().get(0).getNomeCompleto()).isEqualTo("Joao Gabriel");
+    }
+
+    @Test
+    void signupComModalidadesGravaAsModalidades() {
+        ProfessorSignupRequestDto request = buildSignupRequest();
+        request.setFaixa(null);
+        request.setTempoExperienciaAnos(null);
+        request.setModalidades(java.util.List.of(
+            com.tatame.connect.feature.professor.model.dto.ProfessorModalidadeRequestDto.builder()
+                .modalidade(com.tatame.connect.feature.modalidade.model.domain.ModalidadeEnum.MUAY_THAI)
+                .tempoExperienciaAnos(7).cartelVitorias(12).build()));
+        UserEntity user = UserEntity.builder().id(UUID.randomUUID()).email("joao@email.com").role(RoleEnum.PROFESSOR).build();
+        when(authService.registerUser(any(), any(), eq(RoleEnum.PROFESSOR))).thenReturn(user);
+        when(authService.buildAuthResponse(user)).thenReturn(AuthResponseDto.builder().token("t").build());
+
+        professorService.signup(request);
+
+        ArgumentCaptor<ProfessorProfileEntity> captor = ArgumentCaptor.forClass(ProfessorProfileEntity.class);
+        verify(professorProfileRepository).save(captor.capture());
+        assertThat(captor.getValue().getModalidades()).singleElement().satisfies(m -> {
+            assertThat(m.getModalidade().getNome()).isEqualTo("Muay Thai");
+            assertThat(m.getCartelVitorias()).isEqualTo(12);
+        });
+        assertThat(captor.getValue().getFaixa()).isNull();
+        assertThat(captor.getValue().getTempoExperienciaAnos()).isEqualTo(7);
+    }
+
+    @Test
+    void buscaPorGraduacaoExigeModalidade() {
+        ProfessorSearchFilter filter = new ProfessorSearchFilter(null, null, null, "PRETA", null, null, null, null, null);
+
+        assertThatThrownBy(() -> professorService.search(filter, Pageable.unpaged()))
+            .isInstanceOf(BadRequestException.class)
+            .hasMessageContaining("Escolha a modalidade");
     }
 }

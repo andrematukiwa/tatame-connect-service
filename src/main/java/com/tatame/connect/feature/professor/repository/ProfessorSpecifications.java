@@ -3,6 +3,10 @@ package com.tatame.connect.feature.professor.repository;
 import com.tatame.connect.feature.auth.repository.entity.UserEntity;
 import com.tatame.connect.feature.professor.model.dto.ProfessorSearchFilter;
 import com.tatame.connect.feature.professor.repository.entity.ProfessorProfileEntity;
+import com.tatame.connect.feature.modalidade.model.domain.ModalidadeEnum;
+import com.tatame.connect.feature.professor.model.domain.FaixaEnum;
+import com.tatame.connect.feature.professor.repository.entity.ProfessorModalidadeEntity;
+import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,8 +30,21 @@ public final class ProfessorSpecifications {
             if (filter.cidade() != null && !filter.cidade().isBlank()) {
                 predicates.add(cb.equal(cb.lower(root.get("cidade")), filter.cidade().trim().toLowerCase()));
             }
+            if (filter.modalidade() != null) {
+                Join<ProfessorProfileEntity, ProfessorModalidadeEntity> modalidade = root.join("modalidades");
+                predicates.add(cb.equal(modalidade.get("modalidade"), filter.modalidade()));
+                if (filter.graduacaoMinima() != null && !filter.graduacaoMinima().isBlank()) {
+                    predicates.add(modalidade.get("graduacao").in(
+                        filter.modalidade().graduacoesAPartirDe(filter.graduacaoMinima().trim())
+                    ));
+                }
+            }
             if (filter.faixa() != null) {
-                predicates.add(cb.equal(root.get("faixa"), filter.faixa()));
+                // Formato antigo: faixa exata de Jiu-Jítsu (a "Coral" antiga é a Vermelha e Preta).
+                Join<ProfessorProfileEntity, ProfessorModalidadeEntity> jiuJitsu = root.join("modalidades");
+                predicates.add(cb.equal(jiuJitsu.get("modalidade"), ModalidadeEnum.JIU_JITSU));
+                predicates.add(cb.equal(jiuJitsu.get("graduacao"),
+                    filter.faixa() == FaixaEnum.CORAL ? "VERMELHA_E_PRETA" : filter.faixa().name()));
             }
             if (filter.especialidade() != null) {
                 predicates.add(cb.equal(root.join("especialidades"), filter.especialidade()));

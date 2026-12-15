@@ -6,6 +6,7 @@ import com.tatame.connect.feature.professor.model.domain.FaixaEnum;
 import com.tatame.connect.feature.professor.model.domain.PeriodoEnum;
 import com.tatame.connect.feature.professor.model.domain.TipoCobrancaEnum;
 import jakarta.persistence.CollectionTable;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
@@ -14,12 +15,15 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
@@ -61,14 +65,16 @@ public class ProfessorProfileEntity {
     @Column(name = "certificado_url")
     private String certificadoUrl;
 
+    /** Cópia da faixa de Jiu-Jítsu, só para compatibilidade (vale o que está em modalidades). */
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(length = 20)
     private FaixaEnum faixa;
 
     @Column(name = "equipe_linhagem")
     private String equipeLinhagem;
 
-    @Column(name = "tempo_experiencia_anos", nullable = false)
+    /** Maior experiência entre as modalidades, só para compatibilidade. */
+    @Column(name = "tempo_experiencia_anos")
     private Integer tempoExperienciaAnos;
 
     @Column(name = "valor_pretendido", nullable = false, precision = 10, scale = 2)
@@ -101,6 +107,11 @@ public class ProfessorProfileEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "periodo")
     private Set<PeriodoEnum> periodosDisponiveis = new HashSet<>();
+
+    @Builder.Default
+    @OneToMany(mappedBy = "professor", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OrderBy("ordem")
+    private Set<ProfessorModalidadeEntity> modalidades = new LinkedHashSet<>();
 
     @Column(name = "criado_em", nullable = false)
     private LocalDateTime criadoEm;
