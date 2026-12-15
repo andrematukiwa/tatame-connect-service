@@ -28,6 +28,7 @@ public class SecurityConfig {
         "/auth/**",
         "/professores/signup",
         "/academias/signup",
+        "/modalidades",
         "/actuator/health",
         "/swagger-ui.html",
         "/swagger-ui/**",

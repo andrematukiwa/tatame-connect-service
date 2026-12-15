@@ -41,8 +41,14 @@ public class ProfessorServiceImpl implements ProfessorService {
     @Override
     @Transactional
     public AuthResponseDto signup(ProfessorSignupRequestDto request) {
+        var modalidades = ModalidadesDoProfessor.resolver(
+            request.getModalidades(), request.getFaixa(), request.getTempoExperienciaAnos(), request.getEquipeLinhagem()
+        );
+        ModalidadesDoProfessor.validarEspecialidades(modalidades, request.getEspecialidades());
+
         UserEntity user = authService.registerUser(request.getEmail(), request.getSenha(), RoleEnum.PROFESSOR);
         ProfessorProfileEntity profile = ProfessorConverter.toEntity(user.getId(), request);
+        ModalidadesDoProfessor.aplicar(profile, modalidades);
         professorProfileRepository.save(profile);
         return authService.buildAuthResponse(user);
     }
@@ -56,8 +62,14 @@ public class ProfessorServiceImpl implements ProfessorService {
     @Override
     @Transactional
     public ProfessorResponseDto updateMyProfile(UUID userId, ProfessorUpdateRequestDto request) {
+        var modalidades = ModalidadesDoProfessor.resolver(
+            request.getModalidades(), request.getFaixa(), request.getTempoExperienciaAnos(), request.getEquipeLinhagem()
+        );
+        ModalidadesDoProfessor.validarEspecialidades(modalidades, request.getEspecialidades());
+
         ProfessorProfileEntity entity = getEntityByUserId(userId);
         ProfessorConverter.updateEntity(entity, request);
+        ModalidadesDoProfessor.aplicar(entity, modalidades);
         professorProfileRepository.save(entity);
         return toResponseDto(entity);
     }
@@ -134,6 +146,15 @@ public class ProfessorServiceImpl implements ProfessorService {
     @Override
     @Transactional(readOnly = true)
     public Page<ProfessorResponseDto> search(ProfessorSearchFilter filter, Pageable pageable) {
+        String minima = filter.graduacaoMinima();
+        if (minima != null && !minima.isBlank()) {
+            if (filter.modalidade() == null) {
+                throw new BadRequestException("Escolha a modalidade para filtrar por graduacao");
+            }
+            if (!filter.modalidade().exigeGraduacao() || filter.modalidade().graduacao(minima.trim()).isEmpty()) {
+                throw new BadRequestException("Graduacao invalida para " + filter.modalidade().getNome() + ": " + minima);
+            }
+        }
         return professorProfileRepository.findAll(ProfessorSpecifications.withFilter(filter), pageable)
             .map(this::toResponseDto);
     }

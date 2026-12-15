@@ -1,6 +1,7 @@
 package com.tatame.connect.feature.professor.controller;
 
 import com.tatame.connect.feature.auth.model.dto.AuthResponseDto;
+import com.tatame.connect.feature.modalidade.model.domain.ModalidadeEnum;
 import com.tatame.connect.feature.professor.model.domain.DiaSemanaEnum;
 import com.tatame.connect.feature.professor.model.domain.EspecialidadeEnum;
 import com.tatame.connect.feature.professor.model.domain.FaixaEnum;
@@ -83,6 +84,8 @@ public class ProfessorController {
     public ResponseEntity<Page<ProfessorResponseDto>> search(
         @RequestParam(required = false) String cidade,
         @RequestParam(required = false) FaixaEnum faixa,
+        @RequestParam(required = false) ModalidadeEnum modalidade,
+        @RequestParam(required = false) String graduacaoMinima,
         @RequestParam(required = false) EspecialidadeEnum especialidade,
         @RequestParam(required = false) DiaSemanaEnum diaSemana,
         @RequestParam(required = false) PeriodoEnum periodo,
@@ -90,7 +93,8 @@ public class ProfessorController {
         @RequestParam(required = false) BigDecimal valorMax,
         @PageableDefault(size = 20) Pageable pageable
     ) {
-        var filter = new ProfessorSearchFilter(cidade, faixa, especialidade, diaSemana, periodo, valorMin, valorMax);
+        var filter = new ProfessorSearchFilter(
+            cidade, faixa, modalidade, graduacaoMinima, especialidade, diaSemana, periodo, valorMin, valorMax);
         return ResponseEntity.ok(professorService.search(filter, pageable));
     }
 

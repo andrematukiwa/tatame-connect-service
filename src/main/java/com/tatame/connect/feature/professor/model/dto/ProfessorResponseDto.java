@@ -7,6 +7,7 @@ import com.tatame.connect.feature.professor.model.domain.PeriodoEnum;
 import com.tatame.connect.feature.professor.model.domain.TipoCobrancaEnum;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
@@ -27,8 +28,13 @@ public class ProfessorResponseDto {
     private String bairro;
     private String fotoUrl;
     private String certificadoUrl;
+    /** Modalidades em ordem; a primeira é a principal. */
+    private List<ProfessorModalidadeResponseDto> modalidades;
+    /** Compatibilidade com o site anterior: faixa de Jiu-Jítsu (nula se não ensina Jiu-Jítsu). */
     private FaixaEnum faixa;
+    /** Compatibilidade: equipe da primeira modalidade que tem equipe. */
     private String equipeLinhagem;
+    /** Compatibilidade: maior experiência entre as modalidades. */
     private Integer tempoExperienciaAnos;
     private BigDecimal valorPretendido;
     private TipoCobrancaEnum tipoCobranca;
