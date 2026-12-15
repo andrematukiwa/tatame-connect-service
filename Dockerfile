@@ -19,7 +19,7 @@ RUN JWT_SECRET=somente-para-o-build-da-imagem-0123456789 \
     S3_ENDPOINT=http://localhost:1 S3_REGION=us-east-1 S3_ACCESS_KEY=build S3_SECRET_KEY=build \
     S3_PUBLIC_BASE_URL=http://localhost:1 \
     java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh \
-      -Dspring.jpa.hibernate.ddl-auto=none \
+      -Dspring.jpa.hibernate.ddl-auto=none -Dspring.flyway.enabled=false \
       -Dspring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect \
       -Dspring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false \
       -jar app.jar \
